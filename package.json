@@ -1,0 +1,14 @@
+{
+  "name": "mati-local-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MATI - Modelo Agnóstico, Tareas e Instrumentos. Asistente local offline con cerebros intercambiables.",
+  "main": "src/mati.js",
+  "scripts": {
+    "ask": "node src/mati.js",
+    "demo": "node src/demo-run.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

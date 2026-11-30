@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo de Mati · asistente local</title>
+<style>
+  :root { --azul:#123b63; --verde:#187a3c; --gris:#eef3f7; --texto:#16232e; --borde:#cfd9e2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Segoe UI,Arial,sans-serif; color:var(--texto); background:#f6f8fa; }
+  header { background:var(--azul); color:#fff; padding:22px 28px; }
+  header h1 { margin:0; font-size:30px; }
+  header p { margin:6px 0 0; font-size:18px; opacity:.95; }
+  main { max-width:1060px; margin:0 auto; padding:22px; }
+  .estado { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .chip { background:#e7f2fb; color:var(--azul); border:1px solid #b9d4ea; padding:8px 14px; border-radius:20px; font-size:16px; font-weight:700; }
+  .paso { background:#fff; border:2px solid var(--borde); border-radius:12px; padding:26px; min-height:430px; box-shadow:0 4px 14px rgba(0,0,0,.06); }
+  h2 { margin:0 0 12px; font-size:28px; color:var(--azul); }
+  p { font-size:20px; line-height:1.5; }
+  .prompt { background:#16232e; color:#eaf4ff; padding:14px 18px; border-radius:8px; font-size:20px; }
+  pre { background:var(--gris); border-left:5px solid var(--verde); padding:14px 16px; overflow:auto; font-size:15px; line-height:1.4; border-radius:6px; white-space:pre-wrap; }
+  .respuesta { background:#eefaf1; border-left:5px solid var(--verde); padding:14px 18px; font-size:19px; border-radius:6px; }
+  .nota { background:#fff4d6; border-left:5px solid #d89b00; padding:12px 16px; border-radius:6px; font-size:18px; }
+  .progreso { display:flex; gap:9px; margin:16px 0; }
+  .punto { width:16px; height:16px; border-radius:50%; background:#c7d2dc; }
+  .punto.activo { background:var(--verde); transform:scale(1.2); }
+  .controles { display:flex; gap:12px; flex-wrap:wrap; margin-top:20px; }
+  button { font-family:inherit; font-size:20px; font-weight:700; padding:14px 22px; border-radius:9px; border:2px solid var(--azul); cursor:pointer; }
+  .primario { background:var(--azul); color:#fff; }
+  .secundario { background:#fff; color:var(--azul); }
+  .audio { background:var(--verde); color:#fff; border-color:var(--verde); }
+  code { font-family:Consolas,monospace; font-size:16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Demo de Mati</h1>
+  <p>Corriendo en tu PC, con salidas reales del MVP. Sin internet durante el uso.</p>
+</header>
+<main>
+  <div class="estado">
+    <span class="chip">Ollama activo</span>
+    <span class="chip">qwen2.5:1.5b · rápido</span>
+    <span class="chip">qwen2.5:3b · herramientas</span>
+    <span class="chip">Sabina · voz local</span>
+  </div>
+  <div class="progreso" id="progreso"></div>
+  <section class="paso" id="paso"></section>
+  <div class="controles">
+    <button class="secundario" id="atras">Anterior</button>
+    <button class="primario" id="adelante">Siguiente paso</button>
+    <button class="audio" id="escuchar">Escuchar explicación</button>
+  </div>
+  <audio id="narracion" src="demo-mati.wav" preload="auto"></audio>
+</main>
+<script>
+const pasos = [
+  {
+    titulo:"Mati ya está armado",
+    html:`<p><strong>MATI</strong> = Modelo Agnóstico, Tareas e Instrumentos.</p>
+      <p>Tu PC tiene Ollama activo y dos modelos descargados. El cerebro se elige según la tarea y la memoria libre.</p>
+      <div class="nota">Esto no es una simulación: las respuestas de los próximos pasos salieron del modelo corriendo en tu Windows.</div>`
+  },
+  {
+    titulo:"Paso 1: memoria real",
+    html:`<p class="prompt">Mati, ¿cuánta memoria libre hay?</p>
+      <p>El router eligió <code>qwen2.5:3b</code> y Mati llamó a <code>system_status</code>.</p>
+      <pre>{
+  "herramienta": "system_status",
+  "memoriaLibreGB": 0.77,
+  "memoriaTotalGB": 7.89,
+  "procesador": "Intel(R) Core(TM) i7-7700HQ CPU @ 2.80GHz",
+  "nucleos": 8
+}</pre>
+      <div class="respuesta">Mati: “Tienes aproximadamente 0.77 GB de memoria libre en tu equipo.”</div>`
+  },
+  {
+    titulo:"Paso 2: leer una nota permitida",
+    html:`<p class="prompt">Mati, lee la nota de bienvenida</p>
+      <pre>herramienta: read_allowed_file
+path: Mati/notes/bienvenida.txt
+permiso: BAJO → permitido
+resultado: ok</pre>
+      <div class="respuesta">Mati leyó: “Mati MVP - nota de prueba. Esta nota existe para demostrar la herramienta read_allowed_file.”</div>
+      <div class="nota">Si la ruta está fuera de Documentos, Escritorio, Descargas o la carpeta del proyecto, Mati la rechaza.</div>`
+  },
+  {
+    titulo:"Paso 3: escribir una nota",
+    html:`<p class="prompt">Mati, escribí una nota llamada tema-manana con: repasar ciberseguridad</p>
+      <pre>herramienta: write_note
+riesgo: MEDIO → permitido por --yes en la demo
+archivo: Mati\notes\tema-manana.txt
+resultado: ok</pre>
+      <div class="respuesta">Mati: “He escrito la nota tema-manana con el contenido repasar ciberseguridad.”</div>
+      <div class="nota">Sin <code>--yes</code>, Mati pregunta antes de escribir.</div>`
+  },
+  {
+    titulo:"Paso 4: abrir una aplicación",
+    html:`<p class="prompt">Mati, abrí el bloc de notas</p>
+      <pre>herramienta: open_app
+args: { "app": "notepad" }
+permiso: MEDIO → confirmado
+resultado: ok</pre>
+      <div class="respuesta">Mati abrió el Bloc de Notas. Después cerré esa ventana de prueba.</div>
+      <div class="nota">Solo puede abrir notepad, calc y explorer. No ejecuta comandos arbitrarios.</div>`
+  },
+  {
+    titulo:"Paso 5: bitácora y optimización",
+    html:`<p>Cada decisión queda en <code>logs/mati-audit.jsonl</code>:</p>
+      <pre>{"tipo":"router","modelo":"qwen2.5:3b","motivo":"consulta con herramienta","ramLibreGB":0.63}
+{"tipo":"permiso","tool":"abrirApp","riesgo":"MEDIO","decision":"permitido-por-flag"}
+{"tipo":"herramienta","nombre":"open_app","estado":"ejecutada"}</pre>
+      <p>En <code>config.json</code> se ajustan modelos, contexto, umbral de RAM, permisos y voz.</p>
+      <p>Los cerebros Anthropic y OpenCode son adaptadores: se enchufan sin tocar el registro de herramientas.</p>`
+  },
+  {
+    titulo:"Paso 6: la tele por WiFi",
+    html:`<p class="prompt">Mati, ¿estado de la tele?</p>
+      <pre>herramienta: tv_control · args: { "accion": "estado" }
+modelo: qwen2.5:3b · riesgo: ALTO → confirmado
+ip: 192.168.x.x · modelo: QT43FHDWEB
+metodo: webOS (client-key)
+estadoTelevision: { "state": "Screen Saver", "returnValue": true }</pre>
+      <div class="respuesta">Mati: “La tele está en modo Saver y conectada a la red.”</div>
+      <div class="nota">El emparejamiento se hizo con PIN en pantalla. El client-key queda en tmp/tv-client-key.json, solo en tu PC. No se sube a internet ni se escribe en la bitácora.</div>`
+  },
+  {
+    titulo:"Paso 7: prender la tele",
+    html:`<p class="prompt">Mati, prendé la tele</p>
+      <pre>herramienta: tv_control · args: { "accion": "encender" }
+metodo: webOS
+respuesta: { "returnValue": true, "state": "Active" }</pre>
+      <div class="respuesta">Mati: “La tele ha sido encendida.”</div>
+      <p>Si está en standby profundo, Mati prueba webOS y después Wake-on-LAN con la MAC del config.json. IP Control (TCP 9761) queda como alternativa.</p>`
+  },
+  {
+    titulo:"Paso 8: abrir una app en la tele",
+    html:`<p class="prompt">Mati, abrí Mercado Play en la tele</p>
+      <pre>herramienta: tv_lanzar_app
+args: { "app": "mercado/play" }
+id: com.mercadolibre.mercadoplay
+respuesta: { "returnValue": true } · app activa confirmada</pre>
+      <div class="respuesta">Mati: “¡Mercado Play ha sido abierto en tu tele!”</div>
+      <div class="nota">También abre IPTV Smarters, Plex, Netflix, YouTube, Prime, Disney, Max, Paramount, LG Channels, Pluto, navegador, ajedrez y reloj. No instala apps de terceros.</div>`
+  },
+  {
+    titulo:"Cómo usar Mati",
+    html:`<pre>cd "C:\Ruta\A\Mati\\Mati"
+
+node src/mati.js "hola Mati" --json
+node src/mati.js "lee la nota de bienvenida" --yes --json
+node src/mati.js "abre el bloc de notas" --yes --json
+node src/mati.js "estado de la tele" --yes --json
+node src/mati.js "abrí Mercado Play en la tele" --yes --json
+node src/mati.js "escribí una nota" --yes --voice</pre>
+      <p>Primero el router elige modelo liviano; si hay herramientas, usa el 3B. La voz sale con Sabina.</p>`
+  }
+];
+let actual=0;
+function render(){
+  const p=pasos[actual];
+  document.getElementById('paso').innerHTML=`<h2>${p.titulo}</h2>${p.html}`;
+  document.getElementById('progreso').innerHTML=pasos.map((_,i)=>`<span class="punto ${i===actual?'activo':''}"></span>`).join('');
+  document.getElementById('atras').disabled=actual===0;
+  document.getElementById('adelante').textContent=actual===pasos.length-1?'Volver al inicio':'Siguiente paso';
+}
+document.getElementById('atras').onclick=()=>{if(actual>0){actual--;render();}};
+document.getElementById('adelante').onclick=()=>{actual=(actual+1)%pasos.length;render();};
+document.getElementById('escuchar').onclick=()=>{const a=document.getElementById('narracion');a.paused?a.play():a.pause();};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')document.getElementById('adelante').click();if(e.key==='ArrowLeft')document.getElementById('atras').click();});
+render();
+</script>
+</body>
+</html>

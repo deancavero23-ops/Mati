@@ -1,0 +1,54 @@
+{
+  "nombre": "Mati",
+  "version": "0.1.0",
+  "cerebroPorDefecto": "ollama-local",
+  "ollama": {
+    "host": "http://127.0.0.1:11434",
+    "modelos": {
+      "rapido": "qwen2.5:1.5b",
+      "principal": "qwen2.5:3b",
+      "respaldo": "qwen2.5:1.5b"
+    },
+    "opciones": {
+      "num_ctx": 2048,
+      "temperature": 0.2,
+      "num_predict": 256
+    }
+  },
+  "router": {
+    "umbralRAMLibreGB": 1.8,
+    "palabrasRapidas": ["hola", "gracias", "memoria", "ram", "estado", "libre", "qué hora", "como estás"],
+    "maximoLlamadasHerramienta": 3
+  },
+  "perfil": "trabajar",
+  "permisos": {
+    "leer": "permitir",
+    "escribir": "preguntar",
+    "abrirApp": "preguntar"
+  },
+  "rutasPermitidas": [
+    "C:\\Users\\TU_USUARIO\\OneDrive\\Documentos",
+    "C:\\Users\\TU_USUARIO\\OneDrive\\Desktop",
+    "C:\\Users\\TU_USUARIO\\Downloads",
+    "C:\\Ruta\\A\\Mati"
+  ],
+  "appsPermitidas": ["notepad", "calc", "explorer"],
+  "voz": {
+    "hablarPorDefecto": false,
+    "estilo": "dulce",
+    "script": "C:\\Ruta\\A\\audio-respuesta.ps1"
+  },
+  "tv": {
+    "nombre": "Tu tele webOS",
+    "modelo": "MODELO",
+    "adaptador": "wifi",
+    "ip": "192.168.x.x",
+    "mac": "XX:XX:XX:XX:XX:XX",
+    "broadcast": "192.168.x.255",
+    "puertoWoL": 9,
+    "apiPuerto": 3001,
+    "puertoIPControl": 9761,
+    "codigo": ""
+  },
+  "bitacora": "logs/mati-audit.jsonl"
+}

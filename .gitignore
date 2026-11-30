@@ -1,0 +1,10 @@
+config.json
+tmp/
+logs/
+notes/
+*.wav
+!demo-mati.wav
+*.lnk
+*.exe
+*.zip
+.DS_Store

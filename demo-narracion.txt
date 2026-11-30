@@ -1,0 +1,8 @@
+Esta es la demo de Mati, tu asistente local. Corre en tu Windows con Ollama, sin internet durante el uso.
+Primero, memoria real: el router eligió el modelo de tres mil millones y Mati llamó a estado del sistema. Vio siete punto ochenta y nueve gigabytes de memoria total.
+Segundo, leyó una nota permitida dentro de la carpeta del proyecto. Tercero, escribió una nota nueva en Mati barra notas, con confirmación.
+Cuarto, abrió el bloc de notas. Quinto, cada decisión quedó en la bitácora local.
+Sexto, la tele por WiFi. La tele QT cuarenta y tres F H D web está emparejada con un código local, y Mati consultó su estado real: modo protector de pantalla, conectada a la red.
+Séptimo, prendió la tele: la tele respondió activa. El código de emparejamiento quedó guardado solo en tu PC, y nunca se sube a internet.
+Octavo, abrió Mercado Play en la tele y confirmó que es la aplicación activa. También puede abrir IPTV Smarters, Plex, Netflix, YouTube, Prime, Disney, Max, Paramount, LG Channels, Pluto y el navegador.
+Noveno, para usar Mati escribís frases como: estado de la tele, o abrí Mercado Play en la tele. La voz sale con Sabina.
